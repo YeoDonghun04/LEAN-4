@@ -1,6 +1,6 @@
 module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import LEAN4.Common
+public import MIL.Common
 
 variable (a b c d e : ℝ)
 open Real

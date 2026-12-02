@@ -1,2 +1,2 @@
 import Mathlib
-import MIL_mynote.Basic
+import MIL.MIL_mynote

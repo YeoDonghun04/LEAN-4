@@ -1,7 +1,7 @@
 name = "LEAN-4"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["MIL"]
+defaultTargets = ["LEAN4"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`

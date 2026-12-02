@@ -32,50 +32,68 @@ example (h : ∀ a, ∃ x, f x > a) : ¬FnHasUb f := by
   rcases h a with ⟨x, hx⟩
   have : f x ≤ a := fnuba x
   linarith
+/- ex.3.3.1 -/
+example (h : ∀ a, ∃ x, f x < a) : ¬FnHasLb f := by
+  rintro ⟨a, fnlba⟩
+  rcases h a with ⟨x, hx⟩
+  have : f x ≥ a := fnlba x
+  linarith
 
-example (h : ∀ a, ∃ x, f x < a) : ¬FnHasLb f :=
-  sorry
-
-example : ¬FnHasUb fun x ↦ x :=
-  sorry
+example : ¬FnHasUb fun x ↦ x := by
+  rintro ⟨a, fnuba⟩
+  have : a + 1 ≤ a := fnuba (a + 1)
+  linarith
 
 #check (not_le_of_gt : a > b → ¬a ≤ b)
 #check (not_lt_of_ge : a ≥ b → ¬a < b)
 #check (lt_of_not_ge : ¬a ≥ b → a < b)
 #check (le_of_not_gt : ¬a > b → a ≤ b)
 
+/- ex.3.3.2 -/
 example (h : Monotone f) (h' : f a < f b) : a < b := by
-  sorry
+  apply lt_of_not_ge
+  intro blea
+  have : f b ≤ f a := h blea
+  linarith
 
 example (h : a ≤ b) (h' : f b < f a) : ¬Monotone f := by
-  sorry
+  intro mntf
+  have : f a ≤ f b := mntf h
+  linarith
 
+/- ex.3.3.3 -/
 example : ¬∀ {f : ℝ → ℝ}, Monotone f → ∀ {a b}, f a ≤ f b → a ≤ b := by
   intro h
   let f := fun x : ℝ ↦ (0 : ℝ)
-  have monof : Monotone f := by sorry
+  have monof : Monotone f := by
+    intro a b aleb
+    rfl
   have h' : f 1 ≤ f 0 := le_refl _
-  sorry
+  have : (1 : ℝ) ≤ 0 := h monof h'
+  linarith
 
+/- ex.3.3.4 -/
 example (x : ℝ) (h : ∀ ε > 0, x < ε) : x ≤ 0 := by
-  sorry
+  apply le_of_not_gt
+  intro zroltx
+  have : x < x := h x zroltx
+  linarith
 
 end
 
 section
 variable {α : Type*} (P : α → Prop) (Q : Prop)
 
+/- ex.3.3.5 -/
 example (h : ¬∃ x, P x) : ∀ x, ¬P x := by
-  sorry
+  intro x xHasP
+  have : ∃ x, P x := ⟨x, xHasP⟩
+  exact h this
 
 example (h : ∀ x, ¬P x) : ¬∃ x, P x := by
-  sorry
-
-example (h : ¬∀ x, P x) : ∃ x, ¬P x := by
-  sorry
-
-example (h : ∃ x, ¬P x) : ¬∀ x, P x := by
-  sorry
+  intro exsHasP
+  rcases exsHasP with ⟨x, px⟩
+  exact h x px
 
 example (h : ¬∀ x, P x) : ∃ x, ¬P x := by
   by_contra h'
@@ -85,19 +103,44 @@ example (h : ¬∀ x, P x) : ∃ x, ¬P x := by
   by_contra h''
   exact h' ⟨x, h''⟩
 
+example (h : ∃ x, ¬P x) : ¬∀ x, P x := by
+  intro allxHasP
+  rcases h with ⟨x, notpx⟩
+  exact notpx (allxHasP x)
+
+
+example (h : ¬∀ x, P x) : ∃ x, ¬P x := by
+  by_contra h'
+  apply h
+  intro x
+  show P x
+  by_contra h''
+  exact h' ⟨x, h''⟩
+
+/- ex.3.3.6 -/
 example (h : ¬¬Q) : Q := by
-  sorry
+  by_contra h'
+  exact h h'
 
 example (h : Q) : ¬¬Q := by
-  sorry
+  by_contra h'
+  exact h' h
 
 end
 
 section
 variable (f : ℝ → ℝ)
 
+/- ex.3.3.7 -/
 example (h : ¬FnHasUb f) : ∀ a, ∃ x, f x > a := by
-  sorry
+  intro a
+  by_contra h'
+  apply h
+  use a
+  intro x
+  apply le_of_not_gt
+  by_contra
+  exact h' ⟨x, this⟩
 
 example (h : ¬∀ a, ∃ x, f x > a) : FnHasUb f := by
   push Not at h
@@ -107,9 +150,11 @@ example (h : ¬FnHasUb f) : ∀ a, ∃ x, f x > a := by
   dsimp only [FnHasUb, FnUb] at h
   push Not at h
   exact h
-
+/- ex.3.3.8 -/
 example (h : ¬Monotone f) : ∃ x y, x ≤ y ∧ f y < f x := by
-  sorry
+  by_contra
+  push Not at this
+  exact h this
 
 example (h : ¬FnHasUb f) : ∀ a, ∃ x, f x > a := by
   contrapose! h
@@ -138,3 +183,4 @@ example (h : 0 < 0) : a > 37 := by
 
 end
 
+end C03S03

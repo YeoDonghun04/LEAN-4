@@ -1,5 +1,5 @@
 module
-public import LEAN4.Common
+public import MIL.Common
 public import Mathlib.Basic.Real.Basic
 -- An example.
 example (a b c : ℝ) : a * b * c = b * (a * c) := by

@@ -63,9 +63,9 @@ example {x y : ℝ} (h : x ≤ y ∧ x ≠ y) : ¬y ≤ x := by
 
 example {x y : ℝ} (h : x ≤ y ∧ x ≠ y) : ¬y ≤ x :=
   fun h' ↦ h.right (le_antisymm h.left h')
-
+/- ex.3.4.1 -/
 example {m n : ℕ} (h : m ∣ n ∧ m ≠ n) : m ∣ n ∧ ¬n ∣ m :=
-  sorry
+  ⟨h.left, fun h' ↦ h.right (dvd_antisymm h.left h')⟩
 
 example : ∃ x : ℝ, 2 < x ∧ x < 4 :=
   ⟨5 / 2, by norm_num, by norm_num⟩
@@ -101,16 +101,30 @@ example {x y : ℝ} (h : x ≤ y) : ¬y ≤ x ↔ x ≠ y := by
 
 example {x y : ℝ} (h : x ≤ y) : ¬y ≤ x ↔ x ≠ y :=
   ⟨fun h₀ h₁ ↦ h₀ (by rw [h₁]), fun h₀ h₁ ↦ h₀ (le_antisymm h h₁)⟩
-
+/- ex.3.4.2 -/
 example {x y : ℝ} : x ≤ y ∧ ¬y ≤ x ↔ x ≤ y ∧ x ≠ y :=
-  sorry
-
+  ⟨fun ⟨h₀, h₁⟩ ↦ ⟨h₀, fun h ↦ h₁ (by rw [h])⟩, fun ⟨h₀, h₁⟩ ↦ ⟨h₀, fun h ↦ h₁ (le_antisymm h₀ h)⟩⟩
+  /- [expanded_ver]
+  constructor
+  · rintro ⟨h₀, h₁⟩
+    exact ⟨h₀, fun h ↦ h₁ (by rw [h])⟩
+  rintro ⟨h₀, h₁⟩
+  exact ⟨h₀, fun h ↦ h₁ (le_antisymm h₀ h)⟩
+  -/
+/- ex.3.4.3 -/
 theorem aux {x y : ℝ} (h : x ^ 2 + y ^ 2 = 0) : x = 0 :=
-  have h' : x ^ 2 = 0 := by sorry
+  have h' : x ^ 2 = 0 := by linarith [pow_two_nonneg x, pow_two_nonneg y]
   eq_zero_of_pow_eq_zero h'
 
-example (x y : ℝ) : x ^ 2 + y ^ 2 = 0 ↔ x = 0 ∧ y = 0 :=
-  sorry
+example (x y : ℝ) : x ^ 2 + y ^ 2 = 0 ↔ x = 0 ∧ y = 0 := by
+  constructor
+  · rintro h
+    constructor
+    · exact aux h
+    rw [add_comm] at h
+    exact aux h
+  rintro ⟨rfl, rfl⟩
+  norm_num
 
 section
 
@@ -129,30 +143,49 @@ theorem not_monotone_iff {f : ℝ → ℝ} : ¬Monotone f ↔ ∃ x y, x ≤ y �
   rw [Monotone]
   push Not
   rfl
-
+/- ex.3.4.4 -/
 example : ¬Monotone fun x : ℝ ↦ -x := by
-  sorry
+  rw [Monotone]
+  push Not
+  use 0; use 1
+  norm_num
 
 section
 variable {α : Type*} [PartialOrder α]
 variable (a b : α)
-
+/- ex.3.4.5 -/
 example : a < b ↔ a ≤ b ∧ a ≠ b := by
   rw [lt_iff_le_not_ge]
-  sorry
+  constructor!
+  · rintro ⟨h, h'⟩
+    constructor
+    · exact h
+    contrapose h'
+    rw [h']
+  rintro ⟨h, h'⟩
+  constructor
+  · exact h
+  contrapose h'
+  exact le_antisymm h h'
 
 end
 
 section
 variable {α : Type*} [Preorder α]
 variable (a b c : α)
-
+/- ex.3.4.6 -/
 example : ¬a < a := by
   rw [lt_iff_le_not_ge]
-  sorry
+  intro ⟨h, h'⟩
+  exact h' h
 
 example : a < b → b < c → a < c := by
   simp only [lt_iff_le_not_ge]
-  sorry
+  rintro ⟨h₀, h₁⟩ ⟨h₂, h₃⟩
+  constructor
+  · exact le_trans h₀ h₂
+  contrapose h₁
+  exact le_trans h₂ h₁
 
 end
+end C03S04

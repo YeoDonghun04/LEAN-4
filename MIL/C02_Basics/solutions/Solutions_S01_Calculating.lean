@@ -49,4 +49,3 @@ example (a b : ℝ) : (a + b) * (a - b) = a ^ 2 - b ^ 2 := by
       ← pow_two, ← pow_two, sub_add, sub_self, sub_zero]
 
 end
-

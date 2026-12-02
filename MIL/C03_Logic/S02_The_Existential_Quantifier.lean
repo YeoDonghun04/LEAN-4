@@ -51,12 +51,22 @@ example (ubf : FnHasUb f) (ubg : FnHasUb g) : FnHasUb fun x ↦ f x + g x := by
   rcases ubg with ⟨b, ubgb⟩
   use a + b
   apply fnUb_add ubfa ubgb
-
+/- ex.3.2.1 -/
 example (lbf : FnHasLb f) (lbg : FnHasLb g) : FnHasLb fun x ↦ f x + g x := by
-  sorry
+  have fn_lb_add {f g : ℝ → ℝ} {a b : ℝ} (hfa : FnLb f a) (hgb : FnLb g b) :
+    FnLb (fun x ↦ f x + g x) (a + b) := fun x ↦ add_le_add (hfa x) (hgb x)
+  rcases lbf with ⟨a, lbfa⟩
+  rcases lbg with ⟨b, lbgb⟩
+  use a + b
+  apply fn_lb_add lbfa lbgb
 
 example {c : ℝ} (ubf : FnHasUb f) (h : c ≥ 0) : FnHasUb fun x ↦ c * f x := by
-  sorry
+  have fn_mul_nonneg {f : ℝ → ℝ} {a b : ℝ} (hfa : FnUb f a) (nng : b ≥ 0) :
+    FnUb (fun x ↦ b * f x) (b * a) :=
+    fun x ↦ mul_le_mul_of_nonneg_left (hfa x) nng
+  rcases ubf with ⟨a, ubfa⟩
+  use c * a
+  apply fn_mul_nonneg ubfa h
 
 example : FnHasUb f → FnHasUb g → FnHasUb fun x ↦ f x + g x := by
   rintro ⟨a, ubfa⟩ ⟨b, ubgb⟩
@@ -128,9 +138,11 @@ example (divab : a ∣ b) (divbc : b ∣ c) : a ∣ c := by
   rcases divbc with ⟨e, ceq⟩
   rw [ceq, beq]
   use d * e; ring
-
+/- ex.3.2.2 -/
 example (divab : a ∣ b) (divac : a ∣ c) : a ∣ b + c := by
-  sorry
+  rcases divab with ⟨d, rfl⟩
+  rcases divac with ⟨e, rfl⟩
+  use d + e; ring
 
 end
 
@@ -142,9 +154,11 @@ example {c : ℝ} : Surjective fun x ↦ x + c := by
   intro y
   use y - c
   dsimp; ring
-
+/- ex.3.2.3 -/
 example {c : ℝ} (h : c ≠ 0) : Surjective fun x ↦ c * x := by
-  sorry
+  intro y
+  use y / c
+  dsimp; apply mul_div_cancel₀ y h
 
 example (x y : ℝ) (h : x - y ≠ 0) : (x ^ 2 - y ^ 2) / (x - y) = x + y := by
   field_simp [h]
@@ -162,8 +176,12 @@ section
 open Function
 variable {α : Type*} {β : Type*} {γ : Type*}
 variable {g : β → γ} {f : α → β}
-
+/- ex.3.2.4 -/
 example (surjg : Surjective g) (surjf : Surjective f) : Surjective fun x ↦ g (f x) := by
-  sorry
+  intro z
+  rcases surjg z with ⟨y, rfl⟩
+  rcases surjf y with ⟨x, rfl⟩
+  use x
 
 end
+end C03S02

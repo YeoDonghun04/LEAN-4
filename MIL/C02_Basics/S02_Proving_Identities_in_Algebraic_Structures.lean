@@ -1,7 +1,7 @@
 module
 public import Mathlib.Algebra.Ring.Defs
 public import Mathlib.Basic.Real.Basic
-public import LEAN4.Common
+public import MIL.Common
 
 section
 variable (R : Type*) [Ring R]
@@ -53,14 +53,16 @@ theorem neg_add_cancel_left (a b : R) : -a + (a + b) = b := by
   rw [← add_assoc, neg_add_cancel, zero_add]
 
 -- Prove these:
+/- ex.2.2.1 -/
 theorem add_neg_cancel_right (a b : R) : a + b + -b = a := by
-  sorry
+  rw [add_assoc, add_comm b, neg_add_cancel]
+  rw [add_comm, zero_add]
 
 theorem add_left_cancel {a b c : R} (h : a + b = a + c) : b = c := by
-  sorry
+  rw [←neg_add_cancel_left a b, h, neg_add_cancel_left]
 
 theorem add_right_cancel {a b c : R} (h : a + b = c + b) : a = c := by
-  sorry
+  rw [←add_neg_cancel_right a b, h, add_neg_cancel_right]
 
 theorem mul_zero (a : R) : a * 0 = 0 := by
   have h : a * 0 + a * 0 = a * 0 + 0 := by
@@ -68,20 +70,24 @@ theorem mul_zero (a : R) : a * 0 = 0 := by
   rw [add_left_cancel h]
 
 theorem zero_mul (a : R) : 0 * a = 0 := by
-  sorry
+  have h : 0 * a + 0 * a = 0 + 0 * a:= by
+    rw [← add_mul, add_zero, add_comm, add_zero]
+  rw[add_right_cancel h]
 
+/- ex 2.2.2 -/
 theorem neg_eq_of_add_eq_zero {a b : R} (h : a + b = 0) : -a = b := by
-  sorry
+  rw [← neg_add_cancel_left a b, h, add_zero]
 
 theorem eq_neg_of_add_eq_zero {a b : R} (h : a + b = 0) : a = -b := by
-  sorry
+  rw [← add_neg_cancel_right a b, h, zero_add]
 
 theorem neg_zero : (-0 : R) = 0 := by
   apply neg_eq_of_add_eq_zero
   rw [add_zero]
 
 theorem neg_neg (a : R) : - -a = a := by
-  sorry
+  apply neg_eq_of_add_eq_zero
+  rw [neg_add_cancel]
 
 end MyRing
 
@@ -102,15 +108,14 @@ example (a b : ℝ) : a - b = a + -b := by
 
 namespace MyRing
 variable {R : Type*} [Ring R]
-
+/- ex 2.2.3 -/
 theorem self_sub (a : R) : a - a = 0 := by
-  sorry
-
+  rw [sub_eq_add_neg, add_comm, neg_add_cancel]
 theorem one_add_one_eq_two : 1 + 1 = (2 : R) := by
   norm_num
-
+/- ex 2.2.4 -/
 theorem two_mul (a : R) : 2 * a = a + a := by
-  sorry
+  rw [← one_add_one_eq_two, add_mul, one_mul]
 
 end MyRing
 
@@ -131,16 +136,21 @@ variable {G : Type*} [Group G]
 #check (inv_mul_cancel : ∀ a : G, a⁻¹ * a = 1)
 
 namespace MyGroup
-
+/- ex 2.2.5 -/
 theorem mul_inv_cancel (a : G) : a * a⁻¹ = 1 := by
-  sorry
+  nth_rw 1 [← one_mul a]
+  rw [← inv_mul_cancel (a⁻¹), mul_assoc ((a⁻¹)⁻¹)]
+  rw [inv_mul_cancel, mul_assoc, one_mul (a⁻¹), inv_mul_cancel]
 
 theorem mul_one (a : G) : a * 1 = a := by
-  sorry
+  rw [← inv_mul_cancel a, ← mul_assoc, mul_inv_cancel]
+  rw [one_mul]
 
 theorem mul_inv_rev (a b : G) : (a * b)⁻¹ = b⁻¹ * a⁻¹ := by
-  sorry
-
+  rw [← mul_one (a⁻¹), ← mul_assoc, ← mul_inv_cancel (a * b)]
+  rw [← mul_assoc,  ← mul_assoc, mul_assoc (b⁻¹)]
+  rw [inv_mul_cancel a, mul_assoc (b⁻¹), one_mul]
+  rw [inv_mul_cancel, one_mul]
 end MyGroup
 
 end

@@ -1,6 +1,6 @@
 module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import MIL.Common
+public import LEAN4.Common
 
 variable (a b c d e : ℝ)
 open Real
@@ -57,4 +57,3 @@ example : |a*b| ≤ (a^2 + b^2)/2 := by
     apply fact1
   rw [le_div_iff₀ h]
   apply fact2
-

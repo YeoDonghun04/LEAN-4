@@ -1,7 +1,7 @@
 module
 public import Mathlib.Algebra.Ring.Defs
 public import Mathlib.Basic.Real.Basic
-public import LEAN4.Common
+public import MIL.Common
 
 namespace MyRing
 variable {R : Type*} [Ring R]

@@ -78,7 +78,16 @@ theorem abs_add_le (x y : ℝ) : |x + y| ≤ |x| + |y| := by
   linarith [neg_le_abs x, neg_le_abs y]
 
 theorem lt_abs : x < |y| ↔ x < y ∨ x < -y := by
-  sorry
+  constructor! <;> rcases le_or_gt 0 y with h | h
+  <;> [rw [abs_of_nonneg h]; rw [abs_of_neg h]; intro h'; intro h']
+  · intro xlty; left; exact xlty
+  · intro xltny; right; exact xltny
+  · rcases h' with h' | h' <;> rw [abs_of_nonneg h]
+    · exact h'
+    linarith
+  rcases h' with h' | h' <;> rw [abs_of_neg h]
+  · linarith
+  exact h'
 
 theorem abs_lt : |x| < y ↔ -y < x ∧ x < y := by
   sorry

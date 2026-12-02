@@ -6,6 +6,7 @@ public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Integral.Prod
 
 open Set Filter
 
@@ -37,8 +38,8 @@ example {F : ℕ → α → E} {f : α → E} (bound : α → ℝ) (hmeas : ∀ 
 
 example {α : Type*} [MeasurableSpace α] {μ : Measure α} [SigmaFinite μ] {β : Type*}
     [MeasurableSpace β] {ν : Measure β} [SigmaFinite ν] (f : α × β → E)
-    (hf : Integrable f (μ.prod ν)) : ∫ z, f z ∂ μ.prod ν = ∫ x, ∫ y, f (x, y) ∂ν ∂μ :=
-  integral_prod f hf
+    (hf : Integrable f (μ.prod ν)) :
+    ∫ z, f z ∂ μ.prod ν = ∫ x, ∫ y, f (x, y) ∂ν ∂μ := integral_prod f hf
 
 end
 

@@ -1,3 +1,3 @@
 import Mathlib
-import MIL.Common
-import MIL.MIL_mynote
+import MIL/Common.lean
+import MIL/MIL_mynote.lean
